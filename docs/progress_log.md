@@ -593,6 +593,9 @@ Stage 7 review：
 - `python -m pytest tests -q -p no:cacheprovider`：36 passed。
 - `python scripts/validate_eval_sources.py --eval data/eval_questions.jsonl`：30 questions，missing_source_count=0，is_valid=true。
 
-待完成：
+GitHub 推送：
 
-- 推送 `main` 分支到 GitHub。当前已配置远端 `origin=https://github.com/KOIIIII0525/-Hybrid-Retrieval-RAG-.git`；机器未安装 `gh` CLI，因此本轮只做 Git push，不创建 PR。
+- 已配置远端 `origin=https://github.com/KOIIIII0525/-Hybrid-Retrieval-RAG-.git`。
+- 已推送 `main` 分支到 GitHub。
+- 当前机器未安装 `gh` CLI，因此本轮只做 Git push，不创建 PR。
+- 推送时本地代理 `127.0.0.1:7890` 导致 GitHub HTTP 408；临时清空 `ALL_PROXY`、`HTTP_PROXY`、`HTTPS_PROXY`、`GIT_HTTP_PROXY`、`GIT_HTTPS_PROXY` 后推送成功。

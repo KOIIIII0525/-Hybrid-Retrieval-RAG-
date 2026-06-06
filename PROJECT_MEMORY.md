@@ -3,7 +3,7 @@
 ## 当前状态
 
 - 当前阶段：Stage 7 已完成，项目进入完整交付版。已完成 Streamlit Demo、GitHub README 展示完善、面试讲解文档，并保留 Stage 6D 生成的 `docs/experiment_report.md`、`docs/failure_analysis.md`、`results/retrieval_compare_eval.csv` 和 `results/rag_answer_compare.jsonl`。
-- 仓库状态：已初始化为本地 git 仓库，默认分支为 `main`。GitHub 远端为 `https://github.com/KOIIIII0525/-Hybrid-Retrieval-RAG-.git`。首提交边界已整理：提交源码、文档、配置、知识库轻量资料、小型评估结果；忽略 `.hf_cache/`、`storage/`、`tests_sandbox/`、`__pycache__/`、pytest 临时缓存、模型权重和 checkpoint。
+- 仓库状态：已初始化为本地 git 仓库，默认分支为 `main`，并已推送到 GitHub：`https://github.com/KOIIIII0525/-Hybrid-Retrieval-RAG-.git`。提交边界已整理：提交源码、文档、配置、知识库轻量资料、小型评估结果；忽略 `.hf_cache/`、`storage/`、`tests_sandbox/`、`__pycache__/`、pytest 临时缓存、模型权重和 checkpoint。
 - 最近更新：2026-06-07。
 - 文档语言约定：项目文档默认使用中文。
 
@@ -91,7 +91,7 @@ MVP 不包含：
 
 ## 下一步
 
-GitHub 推送完成后，功能拓展暂缓。后续增强优先级为 chunk/evidence 级 gold 标注、真实 cross-encoder reranker、真实 LLM 生成和更大评估集。
+功能拓展暂缓。后续增强优先级为 chunk/evidence 级 gold 标注、真实 cross-encoder reranker、真实 LLM 生成和更大评估集。
 
 Stage 1 已完成以下准备：
 
