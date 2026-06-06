@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local test and runtime artifacts
+tests_sandbox/
+.tmp_pytest/
+pytest-cache-files-*/
+storage/
+.hf_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Large or generated experiment artifacts
+results/*.jsonl
+results/*.csv
+results/*.json
+!results/retrieval_compare*.csv
+!results/rag_answer_compare.jsonl
+
+# Model weights and checkpoints
+models/
+outputs/
+checkpoints/
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+
+# Environment
+.env
+.venv/
+venv/

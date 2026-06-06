@@ -1,0 +1,17 @@
+knowledge_base_dir: knowledge_base
+index_path: storage/dense_index.json
+chunk_size_chars: 800
+chunk_overlap_chars: 120
+top_k: 5
+answerer:
+  max_evidence_chunks: 3
+  min_overlap: 2
+hybrid:
+  rrf_k: 60
+  candidate_k: 20
+reranker:
+  provider: lexical
+  candidate_k: 20
+embedding:
+  provider: hash
+  dim: 384

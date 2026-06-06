@@ -1,0 +1,12 @@
+{
+  "num_examples": 100,
+  "rouge_l": {
+    "count": 100,
+    "rouge_l": 0.2539477999960983
+  },
+  "perplexity": {
+    "count": 100,
+    "eval_loss": 1.8221453750133514,
+    "perplexity": 6.185113614353145
+  }
+}

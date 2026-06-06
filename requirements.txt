@@ -1,0 +1,9 @@
+numpy
+pyyaml
+pytest
+streamlit
+
+# Optional Stage 2B dependencies for formal BGE + FAISS retrieval.
+# Install when you want to run configs/bge_faiss.yaml.
+sentence-transformers
+faiss-cpu

@@ -1,0 +1,5 @@
+retriever,question_count,top_k,top_k_hit_rate,source_hit_rate,context_precision,context_recall,end_to_end_ms_per_query,retrieval_ms_per_query,rerank_ms_per_query,throughput_qps
+bm25,27,5,0.4815,0.2545,0.2000,0.2545,1.1631,1.1631,0.0000,859.8014
+dense,27,5,0.4074,0.2000,0.1630,0.2000,0.3275,0.3275,0.0000,3053.7805
+hybrid,27,5,0.4815,0.2545,0.1926,0.2545,1.6207,1.6207,0.0000,617.0173
+hybrid_rerank,27,5,0.4444,0.2364,0.2148,0.2364,7.3320,1.8144,5.5091,136.3886

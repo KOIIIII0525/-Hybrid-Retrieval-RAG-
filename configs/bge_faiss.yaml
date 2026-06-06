@@ -1,0 +1,23 @@
+knowledge_base_dir: knowledge_base
+index_path: storage/faiss_bge.index
+chunk_size_chars: 800
+chunk_overlap_chars: 120
+top_k: 5
+answerer:
+  max_evidence_chunks: 3
+  min_overlap: 2
+hybrid:
+  rrf_k: 60
+  candidate_k: 20
+reranker:
+  provider: lexical
+  candidate_k: 20
+embedding:
+  provider: bge
+  model_name: BAAI/bge-small-zh-v1.5
+  device: cpu
+  normalize_embeddings: true
+retriever:
+  backend: faiss
+runtime:
+  hf_home: .hf_cache
