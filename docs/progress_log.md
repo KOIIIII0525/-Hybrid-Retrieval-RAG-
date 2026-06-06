@@ -595,4 +595,4 @@ Stage 7 review：
 
 待完成：
 
-- 配置 GitHub 远端并推送 `main` 分支。当前机器未安装 `gh` CLI，且本地仓库尚未配置 `origin`。
+- 推送 `main` 分支到 GitHub。当前已配置远端 `origin=https://github.com/KOIIIII0525/-Hybrid-Retrieval-RAG-.git`；机器未安装 `gh` CLI，因此本轮只做 Git push，不创建 PR。
