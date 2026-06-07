@@ -93,6 +93,26 @@ MVP 不包含：
 
 功能拓展暂缓。后续增强优先级为 chunk/evidence 级 gold 标注、真实 cross-encoder reranker、真实 LLM 生成和更大评估集。
 
+## Stage 8A：Review 修复
+
+本阶段只处理初版最终 review 中的两项可信度问题，不做功能拓展：
+
+- P1：`scripts/compare_retrievers.py` 与 `scripts/run_eval.py` 统一使用 `src.retrievers.factory.build_retriever_from_chunks` 构建 dense retriever，确保 `configs/bge_faiss.yaml` 中的 `retriever.backend=faiss` 在评估脚本里真实生效。
+- P2：收紧 README 前半段的 LLM-only 和生成指标表述，明确当前 `llm_only` 是无检索本地基线，不是实际大模型生成；答案级记录与后续人工/真实 LLM 指标分开说明。
+
+新增测试：
+
+- `tests/test_stage2b_backends.py::test_evaluation_scripts_use_configured_faiss_backend`
+
+验证结果：
+
+- `python -m pytest tests -q -p no:cacheprovider`：37 passed。
+- `python scripts/validate_eval_sources.py --eval data/eval_questions.jsonl`：30 questions，missing_source_count=0，is_valid=true。
+- `python scripts/compare_retrievers.py --config configs/default.yaml --eval data/retrieval_smoke_eval.jsonl --output results/retrieval_compare.csv --top_k 5`：成功。
+- `python scripts/compare_retrievers.py --config configs/bge_faiss.yaml --eval data/retrieval_smoke_eval.jsonl --output results/retrieval_compare_bge.csv --top_k 5`：成功，当前评估脚本已按配置走 FAISS backend。
+- `python scripts/compare_retrievers.py --config configs/default.yaml --eval data/eval_questions.jsonl --output results/retrieval_compare_eval.csv --top_k 5`：成功。
+- `python scripts/run_eval.py --config configs/default.yaml --eval data/eval_questions.jsonl --output results/rag_answer_compare.jsonl --failure_report docs/failure_analysis.md --top_k 5`：30 questions，150 records，5 groups。
+
 Stage 1 已完成以下准备：
 
 - 创建 `knowledge_base/` 目录结构。

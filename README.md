@@ -20,7 +20,7 @@
 ## 项目目标
 
 - 构建围绕后训练项目资料的可复现技术知识库。
-- 对比 LLM-only、BM25-only、Dense RAG、Hybrid RAG 和 Hybrid + Rerank。
+- 对比 BM25-only、Dense RAG、Hybrid RAG 和 Hybrid + Rerank，并保留无检索本地基线。
 - 输出带引用来源的回答。
 - 当知识库证据不足时拒答，降低幻觉。
 - 形成适合 README、GitHub 和简历展示的实验报告。
@@ -65,13 +65,15 @@ python -m streamlit run app/streamlit_app.py
 
 ## 实验组
 
+当前实现聚焦检索策略、引用和拒答闭环。下表中的 LLM-only 在本版本中不是实际调用大模型生成，而是无检索本地基线；真实 LLM-only 生成质量需要后续接入 Qwen 或 API 后重新评估。
+
 | 组别 | 名称 | 说明 |
 |---|---|---|
-| Group 1 | LLM-only | 不使用知识库，直接让模型回答。 |
+| Group 1 | LLM-only 本地基线 | 当前不调用真实 LLM；无检索上下文时按证据不足保守拒答。 |
 | Group 2 | BM25-only | 只使用关键词 / 稀疏检索，适合函数名、路径、配置字段等精确匹配。 |
-| Group 3 | Dense RAG | 使用 embedding + FAISS 做语义检索。 |
+| Group 3 | Dense RAG | 使用 embedding 做语义检索；正式配置使用 BGE + FAISS。 |
 | Group 4 | Hybrid RAG | 使用 BM25 + Dense 召回，并用 RRF 融合排序。 |
-| Group 5 | Hybrid + Rerank | Hybrid 先召回候选，再用 reranker 对 query-passage 重排序。 |
+| Group 5 | Hybrid + Rerank | Hybrid 先召回候选，再用本地 lexical reranker 重排序。 |
 
 加入 BM25-only 基线是为了判断 Hybrid 的提升来源：到底是 BM25 本身有效，还是融合机制带来额外收益。
 
@@ -84,7 +86,13 @@ python -m streamlit run app/streamlit_app.py
 - Context precision。
 - Context recall。
 
-生成指标：
+答案级记录：
+
+- Refusal accuracy。
+- supported / retrieval_miss / over_refusal / missed_refusal 等失败类型。
+- 引用来源和检索到的 top-k source。
+
+后续人工或真实 LLM 评估计划：
 
 - Answer relevance。
 - Faithfulness / groundedness。
@@ -260,7 +268,7 @@ python scripts/run_eval.py --config configs/default.yaml --eval data/eval_questi
 
 | 配置 | BM25 top-k/source hit | Dense top-k/source hit | Hybrid top-k/source hit | Hybrid+Rerank top-k/source hit | 备注 |
 |---|---:|---:|---:|---:|---|
-| hash+numpy | 0.6000 | 0.4000 | 0.4000 | 0.4000 | lexical rerank 增加约 4.7 ms/query，未提升命中率。 |
+| hash+numpy | 0.6000 | 0.4000 | 0.4000 | 0.4000 | lexical rerank 增加约 6.2 ms/query，未提升命中率。 |
 | BGE | 0.6000 | 0.6000 | 0.6000 | 0.5000 | lexical rerank 降低命中率，说明轻量词面重排不能替代 cross-encoder。 |
 
 30 条主评估集已通过 source 校验：`missing_source_count=0`。使用默认 hash+numpy 配置的初步检索结果：

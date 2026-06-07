@@ -76,17 +76,17 @@ python scripts/compare_retrievers.py --config configs/default.yaml --eval data/e
 
 | retriever | question_count | top-k hit | source hit | context precision | context recall | end-to-end ms/query | rerank ms/query | throughput qps |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| BM25 | 27 | 0.4815 | 0.2545 | 0.2000 | 0.2545 | 0.9735 | 0.0000 | 1027.2057 |
-| Dense | 27 | 0.4074 | 0.2000 | 0.1630 | 0.2000 | 0.2693 | 0.0000 | 3713.6373 |
-| Hybrid | 27 | 0.4815 | 0.2545 | 0.1926 | 0.2545 | 1.5812 | 0.0000 | 632.4325 |
-| Hybrid+Rerank | 27 | 0.4444 | 0.2364 | 0.2148 | 0.2364 | 7.3307 | 5.4942 | 136.4118 |
+| BM25 | 27 | 0.4815 | 0.2545 | 0.2000 | 0.2545 | 1.4249 | 0.0000 | 701.7836 |
+| Dense | 27 | 0.4074 | 0.2000 | 0.1630 | 0.2000 | 0.3683 | 0.0000 | 2715.3690 |
+| Hybrid | 27 | 0.4815 | 0.2545 | 0.1926 | 0.2545 | 2.0266 | 0.0000 | 493.4463 |
+| Hybrid+Rerank | 27 | 0.4444 | 0.2364 | 0.2148 | 0.2364 | 8.2784 | 6.2068 | 120.7968 |
 
 观察：
 
 - BM25 和 Hybrid 的 top-k hit/source hit 相同，说明当前主评估集里精确匹配、路径、配置字段和术语问题占比较高。
 - Dense hash baseline 低于 BM25，符合预期：hash embedding 只是本地 smoke fallback，不代表正式语义检索效果。
 - Hybrid 没有显著超过 BM25，不能写成“融合策略带来稳定提升”；更准确的说法是 RRF 融合链路已跑通，但当前默认配置下收益有限。
-- Hybrid+Rerank 的 context precision 略高，但 top-k hit/source hit 下降，并引入约 5.4942 ms/query 的重排延迟；当前 lexical reranker 不能代表 cross-encoder reranker 效果。
+- Hybrid+Rerank 的 context precision 略高，但 top-k hit/source hit 下降，并引入约 6.2068 ms/query 的重排延迟；当前 lexical reranker 不能代表 cross-encoder reranker 效果。
 
 ## BGE Smoke 对比
 
@@ -100,10 +100,10 @@ python scripts/compare_retrievers.py --config configs/bge_faiss.yaml --eval data
 
 | retriever | question_count | top-k hit | source hit | context precision | end-to-end ms/query | rerank ms/query | throughput qps |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| BM25 | 10 | 0.6000 | 0.6000 | 0.2000 | 0.8490 | 0.0000 | 1177.8008 |
-| Dense | 10 | 0.6000 | 0.6000 | 0.1800 | 11.7909 | 0.0000 | 84.8114 |
-| Hybrid | 10 | 0.6000 | 0.6000 | 0.2200 | 13.1240 | 0.0000 | 76.1962 |
-| Hybrid+Rerank | 10 | 0.5000 | 0.5000 | 0.1800 | 17.0111 | 4.6257 | 58.7852 |
+| BM25 | 10 | 0.6000 | 0.6000 | 0.2000 | 1.0843 | 0.0000 | 922.2285 |
+| Dense | 10 | 0.6000 | 0.6000 | 0.1800 | 15.7658 | 0.0000 | 63.4283 |
+| Hybrid | 10 | 0.6000 | 0.6000 | 0.2200 | 15.5288 | 0.0000 | 64.3966 |
+| Hybrid+Rerank | 10 | 0.5000 | 0.5000 | 0.1800 | 23.0149 | 7.0082 | 43.4501 |
 
 观察：
 

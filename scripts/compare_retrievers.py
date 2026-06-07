@@ -17,7 +17,7 @@ from src.embeddings.factory import build_embedding
 from src.loaders.file_loader import load_documents
 from src.models import SearchResult
 from src.retrievers.bm25 import BM25Retriever
-from src.retrievers.dense import DenseRetriever
+from src.retrievers.factory import build_retriever_from_chunks
 from src.retrievers.hybrid import HybridRetriever
 from src.rerankers.factory import build_reranker
 from src.rerankers.lexical import RerankedRetriever
@@ -35,6 +35,20 @@ def main() -> None:
     config = load_config(args.config)
     top_k = args.top_k or int(config.get("top_k", 5))
     questions = load_eval_questions(args.eval)
+    retrievers = build_retrievers(config, top_k=top_k)
+
+    rows = [
+        evaluate_retriever("bm25", retrievers["bm25"], questions, top_k),
+        evaluate_retriever("dense", retrievers["dense"], questions, top_k),
+        evaluate_retriever("hybrid", retrievers["hybrid"], questions, top_k),
+        evaluate_retriever("hybrid_rerank", retrievers["hybrid_rerank"], questions, top_k),
+    ]
+    write_metrics_csv(args.output, rows)
+
+    print(json.dumps({"output": args.output, "question_count": len(questions), "top_k": top_k}, ensure_ascii=False))
+
+
+def build_retrievers(config: dict, *, top_k: int = 5) -> dict[str, object]:
     documents = load_documents(config["knowledge_base_dir"])
     chunks = split_documents(
         documents,
@@ -42,7 +56,7 @@ def main() -> None:
         overlap_chars=int(config.get("chunk_overlap_chars", 120)),
     )
     embedding = build_embedding(config)
-    dense = DenseRetriever.from_chunks(chunks, embedding)
+    dense = build_retriever_from_chunks(chunks, embedding, config)
     bm25 = BM25Retriever.from_chunks(chunks)
     hybrid_config = config.get("hybrid", {})
     hybrid = HybridRetriever(
@@ -57,16 +71,12 @@ def main() -> None:
         reranker=build_reranker(config),
         candidate_k=int(reranker_config.get("candidate_k", max(20, top_k))),
     )
-
-    rows = [
-        evaluate_retriever("bm25", bm25, questions, top_k),
-        evaluate_retriever("dense", dense, questions, top_k),
-        evaluate_retriever("hybrid", hybrid, questions, top_k),
-        evaluate_retriever("hybrid_rerank", hybrid_rerank, questions, top_k),
-    ]
-    write_metrics_csv(args.output, rows)
-
-    print(json.dumps({"output": args.output, "question_count": len(questions), "top_k": top_k}, ensure_ascii=False))
+    return {
+        "bm25": bm25,
+        "dense": dense,
+        "hybrid": hybrid,
+        "hybrid_rerank": hybrid_rerank,
+    }
 
 
 def load_eval_questions(path: str | Path) -> list[dict]:

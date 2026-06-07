@@ -251,3 +251,23 @@
 **放弃方案：** 直接把加载配置、构建 retriever、生成回答全部写进 `streamlit_app.py`。
 
 **取舍：** 多一个文件，但职责更清晰，也便于后续接入真实 LLM 生成时复用服务层。
+
+## 2026-06-07：评估脚本必须复用 retriever factory
+
+**决策：** `scripts/compare_retrievers.py` 和 `scripts/run_eval.py` 构建 Dense retriever 时统一使用 `src.retrievers.factory.build_retriever_from_chunks`。
+
+**原因：** `configs/bge_faiss.yaml` 通过 `retriever.backend=faiss` 表示正式 Dense retrieval 应使用 FAISS。如果评估脚本绕过 factory 直接调用 `DenseRetriever.from_chunks`，BGE 评估会使用 BGE embedding，但不会真正走 FAISS backend，导致 README 和实验报告中 “BGE+FAISS” 的表述不够严谨。
+
+**放弃方案：** 只在 `build_index.py` 和 `run_query.py` 支持 FAISS，而评估脚本继续使用 numpy dense retriever。
+
+**取舍：** 评估脚本多一个可测试的 `build_retrievers` helper，但配置语义在查询、构建索引和评估三类入口中保持一致。
+
+## 2026-06-07：README 区分当前本地基线与后续真实 LLM 评估
+
+**决策：** README 前半段不再把当前 `llm_only` 描述为“直接让模型回答”，而是明确为无检索本地基线；同时把当前答案级记录和后续人工 / 真实 LLM 生成指标分开说明。
+
+**原因：** 当前回答层是抽取式组装，`llm_only` 不调用真实生成模型。如果 README 先写成完整 LLM-only 和生成指标，读者容易误以为项目已经完成真实生成质量评估。
+
+**放弃方案：** 只在 README 后半段用注意事项澄清。
+
+**取舍：** 前半段展示更保守，但更符合项目真实状态，也更适合面试时解释项目边界。

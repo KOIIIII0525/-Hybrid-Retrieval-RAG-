@@ -20,7 +20,7 @@ from src.evaluation.rag_eval import (
 )
 from src.loaders.file_loader import load_documents
 from src.retrievers.bm25 import BM25Retriever
-from src.retrievers.dense import DenseRetriever
+from src.retrievers.factory import build_retriever_from_chunks
 from src.retrievers.hybrid import HybridRetriever
 from src.rerankers.factory import build_reranker
 from src.rerankers.lexical import RerankedRetriever
@@ -86,7 +86,7 @@ def build_retrievers(config: dict, *, top_k: int = 5) -> dict[str, object]:
         overlap_chars=int(config.get("chunk_overlap_chars", 120)),
     )
     embedding = build_embedding(config)
-    dense = DenseRetriever.from_chunks(chunks, embedding)
+    dense = build_retriever_from_chunks(chunks, embedding, config)
     bm25 = BM25Retriever.from_chunks(chunks)
     hybrid_config = config.get("hybrid", {})
     hybrid = HybridRetriever(

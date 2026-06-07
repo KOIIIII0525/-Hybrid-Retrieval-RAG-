@@ -599,3 +599,34 @@ GitHub 推送：
 - 已推送 `main` 分支到 GitHub。
 - 当前机器未安装 `gh` CLI，因此本轮只做 Git push，不创建 PR。
 - 推送时本地代理 `127.0.0.1:7890` 导致 GitHub HTTP 408；临时清空 `ALL_PROXY`、`HTTP_PROXY`、`HTTPS_PROXY`、`GIT_HTTP_PROXY`、`GIT_HTTPS_PROXY` 后推送成功。
+
+### Stage 8A：Review 修复
+
+用户要求先处理初版最终 review 中的两项问题，不做功能拓展：
+
+1. P1：评估脚本没有真正使用 FAISS backend。
+2. P2：README 前半段对 LLM-only / 生成指标表述偏强。
+
+已完成：
+
+- 新增回归测试 `tests/test_stage2b_backends.py::test_evaluation_scripts_use_configured_faiss_backend`。
+- `scripts/compare_retrievers.py` 新增 `build_retrievers` helper，并在主流程中复用。
+- `scripts/compare_retrievers.py` 与 `scripts/run_eval.py` 的 dense retriever 构建统一改为 `build_retriever_from_chunks(...)`，让 `retriever.backend=faiss` 在评估脚本中真实生效。
+- README 前半段已明确：
+  - 当前 `llm_only` 是无检索本地基线，不调用真实 LLM。
+  - 当前 Hybrid+Rerank 使用本地 lexical reranker。
+  - 答案级记录与后续人工 / 真实 LLM 生成指标分开说明。
+
+验证结果：
+
+- `python -m pytest tests -q -p no:cacheprovider`：37 passed。
+- `python scripts/validate_eval_sources.py --eval data/eval_questions.jsonl`：30 questions，missing_source_count=0，is_valid=true。
+- `python scripts/compare_retrievers.py --config configs/default.yaml --eval data/retrieval_smoke_eval.jsonl --output results/retrieval_compare.csv --top_k 5`：成功。
+- `python scripts/compare_retrievers.py --config configs/bge_faiss.yaml --eval data/retrieval_smoke_eval.jsonl --output results/retrieval_compare_bge.csv --top_k 5`：成功。
+- `python scripts/compare_retrievers.py --config configs/default.yaml --eval data/eval_questions.jsonl --output results/retrieval_compare_eval.csv --top_k 5`：成功。
+- `python scripts/run_eval.py --config configs/default.yaml --eval data/eval_questions.jsonl --output results/rag_answer_compare.jsonl --failure_report docs/failure_analysis.md --top_k 5`：30 questions，150 records，5 groups。
+
+Stage 8A 后观察：
+
+- 质量指标没有因 backend 修复发生变化；变化主要体现在延迟和吞吐记录。
+- `results/retrieval_compare_bge.csv` 现在对应真实 FAISS backend 路径，README 与实验报告已同步更新。
